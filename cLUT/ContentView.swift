@@ -1,22 +1,38 @@
-//
-//  ContentView.swift
-//  cLUT
-//
-//  Created by Анастасия Дорошкова on 30.11.26.
-//
-
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
+    @State private var library = Library()
+    @State private var showSplash = true
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        ZStack {
+            NavigationStack {
+                GalleryView()
+            }
+            .environment(library)
+            .tint(Theme.accent)
+
+            if showSplash {
+                SplashView {
+                    withAnimation(.easeOut(duration: 0.4)) { showSplash = false }
+                }
+                .transition(.opacity)
+                .zIndex(1)
+            }
         }
-        .padding()
+        .preferredColorScheme(.dark)
     }
+}
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 #Preview {
